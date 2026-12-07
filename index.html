@@ -1,50 +1,16 @@
-import React, { useState, useEffect } from "react";
-
-const GROUPS = [
-  {
-    id: "ldpe", title: "LDPE", full: "Low-Density Polyethylene",
-    intro: "Resins for extrusion coating, film, and injection molding applications.",
-    items: [
-      { name: "TRUCOAT®", category: "Extrusion Coating", desc: "Polyethylene products for extrusion coating and lamination applications.", href: "/placeholder/trucoat" },
-      { name: "LDPE Film Grades", category: "Film", desc: "Low-density polyethylene grades for a range of film applications.", href: "/placeholder/ldpe-film-grades" },
-      { name: "LDPE Injection Grades", category: "Injection Molding", desc: "Low-density polyethylene grades for selected injection molding applications.", href: "/placeholder/ldpe-injection-grades" },
-    ],
-  },
-  {
-    id: "lldpe", title: "LLDPE", full: "Linear Low-Density Polyethylene",
-    intro: "Resins for general-purpose, clarity, and high-performance film applications.",
-    items: [
-      { name: "HIFOR®", category: "LLDPE", desc: "Linear low-density polyethylene products for selected flexible film applications.", href: "https://www.westlake.com/hifor", live: true },
-      { name: "HIFOR CLEAR®", category: "LLDPE", desc: "Polyethylene products developed for film applications where clarity is important.", href: "/placeholder/hifor-clear" },
-      { name: "HIFOR XTREME®", category: "LLDPE", desc: "High-performance polyethylene products for demanding film applications.", href: "/placeholder/hifor-xtreme" },
-    ],
-  },
-  {
-    id: "specialty", title: "Specialty Polymers", full: "Plastomers · Copolymers · Functionalized Polymers · Waxes",
-    intro: "Plastomers, copolymers, functionalized polymers, recycle modifiers, and waxes.",
-    items: [
-      { name: "PIVOTAL®", category: "Performance PCR", desc: "Specialty polymer products for selected performance applications.", href: "/placeholder/pivotal" },
-      { name: "STEPUP™", category: "Recycle Modifiers", desc: "Specialty polymer products for selected material modification applications.", href: "/placeholder/stepup" },
-      { name: "MXSTEN®", category: "Plastomers", desc: "Specialty polyethylene products for selected compounding and polymer modification applications.", href: "/placeholder/mxsten" },
-      { name: "ELEVATE® EVA", category: "EVA Copolymers", desc: "Ethylene vinyl acetate copolymers for selected packaging and specialty applications.", href: "/placeholder/elevate-eva" },
-      { name: "EMAC® / EBAC®", category: "Acrylate Copolymers", desc: "Specialty copolymers for selected adhesive, coating, and polymer modification applications.", href: "/placeholder/emac-ebac" },
-      { name: "TYMAX®", category: "Functionalized Polymers", desc: "Specialty polymer products used in tie-layer and adhesion-related applications.", href: "/placeholder/tymax" },
-      { name: "EPOLENE®", category: "Specialty Polymers / Waxes", desc: "Specialty polymer products for selected processing, modification, and formulation uses.", href: "/placeholder/epolene" },
-    ],
-  },
-];
-
-const TOTAL = GROUPS.reduce((n, g) => n + g.items.length, 0);
-const MARKETS = ["Packaging", "Consumer Products", "Industrial", "Agriculture", "Building, Construction & Infrastructure", "Masterbatch & Compounding", "Transportation", "Healthcare & Hygiene", "Coatings, Adhesives & Specialty Materials"];
-const slug = (s) => s.toLowerCase().replace(/[®™]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-
-const CSS = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Families | Westlake Polyethylene (Mockup)</title>
+<style>
 :root{--primary:#385A98;--primary-dk:#2C4A80;--cyan:#00AEEF;--cyan-text:#00739E;--gray:#F5F7FA;--text:#253247;--muted:#5B6B82;--border:#D9E2EC;--footer:#1F3B6E;--tint:#EAF4FB}
-.wlk *{box-sizing:border-box;margin:0;padding:0}
-.wlk{font-family:Inter,Aptos,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
-.wlk a{color:inherit;text-decoration:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,Aptos,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
 .wrap{max-width:1240px;margin:0 auto;padding:0 40px}
-
 .util{background:var(--gray);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
 .util .wrap{display:flex;justify-content:flex-end;gap:24px;height:32px;align-items:center}
 .util a:hover{color:var(--primary)}
@@ -60,7 +26,7 @@ const CSS = `
 .nav-link:hover{color:var(--primary)}
 .nav-link.active{color:var(--primary);font-weight:600;border-bottom-color:var(--cyan)}
 .chev{width:10px;height:10px;transition:transform .2s}
-.nav-item:hover .chev,.nav-item:focus-within .chev{transform:rotate(180deg)}
+.nav-item:hover .chev{transform:rotate(180deg)}
 .dd{position:absolute;top:100%;left:0;min-width:280px;background:#fff;border:1px solid var(--border);border-top:3px solid var(--cyan);box-shadow:0 10px 24px rgba(37,50,71,.08);padding:10px 0;opacity:0;visibility:hidden;transform:translateY(6px);transition:all .18s}
 .nav-item:hover .dd,.nav-item:focus-within .dd{opacity:1;visibility:visible;transform:none}
 .dd a{display:block;padding:8px 20px;font-size:14px}
@@ -72,9 +38,8 @@ const CSS = `
 .dd.groups .dd-all{grid-column:1/-1}
 .corp{margin-left:14px;padding-left:20px;border-left:1px solid var(--border);font-size:14px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:6px;height:28px}
 .corp:hover{color:var(--primary)}
-.burger{display:none;background:none;border:1px solid var(--border);width:42px;height:42px;cursor:pointer;align-items:center;justify-content:center}
+.burger{display:none;background:none;border:1px solid var(--border);width:42px;height:42px;cursor:pointer;font-size:20px;color:var(--text)}
 .mnav{display:none}
-
 .hero{background:linear-gradient(180deg,#F5F7FA 0%,#fff 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
 .hero .wrap{padding-top:40px;padding-bottom:48px;position:relative}
 .crumb{font-size:13px;color:var(--muted);margin-bottom:26px}
@@ -84,54 +49,44 @@ const CSS = `
 .hero h1{font-size:46px;line-height:1.1;font-weight:700;letter-spacing:-1px;margin-bottom:18px}
 .hero p.lead{font-size:18px;line-height:1.6;color:var(--muted);max-width:680px}
 .geo{position:absolute;right:-40px;top:-40px;opacity:.55;pointer-events:none}
-
 .sec{padding:48px 0 72px}
 .sec-head{margin-bottom:28px}
 .sec-head h2{font-size:26px;font-weight:700;letter-spacing:-.4px}
 .sec-head p{font-size:14px;color:var(--muted);margin-top:4px}
-
-/* Category tabs */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);margin-bottom:44px}
-.tab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;font-size:15px;font-weight:700;color:var(--primary);background:#fff;transition:background .2s,color .2s;border-bottom:3px solid transparent}
+.tab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;font-size:15px;font-weight:700;color:var(--primary);background:#fff;transition:background .2s;border-bottom:3px solid transparent}
 .tab+.tab{border-left:1px solid var(--border)}
 .tab small{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .tab:hover{background:var(--gray);border-bottom-color:var(--cyan)}
-
-/* Group header band */
 .group{margin-bottom:48px;scroll-margin-top:96px}
 .band{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;background:var(--primary);color:#fff;padding:26px 32px;border-top:4px solid var(--cyan);overflow:hidden}
 .band:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border:1px solid rgba(255,255,255,.12);transform:rotate(30deg);pointer-events:none}
-.b-num{font-size:44px;font-weight:300;line-height:1;color:var(--cyan);font-variant-numeric:tabular-nums;padding-right:28px;border-right:1px solid rgba(255,255,255,.25)}
+.b-num{font-size:44px;font-weight:300;line-height:1;color:var(--cyan);padding-right:28px;border-right:1px solid rgba(255,255,255,.25)}
 .band h3{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
 .b-full{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A9D8F2;margin-top:6px}
 .b-intro{font-size:14px;color:rgba(255,255,255,.82);margin-top:8px}
 .b-count{position:relative;z-index:1;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.35);padding:8px 14px;white-space:nowrap}
 .b-count b{font-size:18px;margin-right:4px}
-
 .list{border:1px solid var(--border);border-top:0}
-.row{position:relative;display:grid;grid-template-columns:260px 1fr auto;gap:32px;align-items:center;padding:22px 32px;border-top:1px solid var(--border);transition:background .2s;outline:none}
+.row{position:relative;display:grid;grid-template-columns:260px 1fr auto;gap:32px;align-items:center;padding:22px 32px;border-top:1px solid var(--border);transition:background .2s}
 .row:first-child{border-top:0}
 .row:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);transform:scaleY(0);transition:transform .2s}
-.row:hover,.row:focus-visible{background:var(--gray)}
-.row:hover:before,.row:focus-visible:before{transform:scaleY(1)}
-.row:focus-visible{box-shadow:inset 0 0 0 2px rgba(0,174,239,.4)}
+.row:hover{background:var(--gray)}
+.row:hover:before{transform:scaleY(1)}
 .r-name{font-size:19px;font-weight:700;letter-spacing:-.2px;transition:color .2s}
-.row:hover .r-name,.row:focus-visible .r-name{color:var(--primary)}
+.row:hover .r-name{color:var(--primary)}
 .r-cat{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan-text);margin-top:5px}
 .r-desc{font-size:15px;line-height:1.55;color:var(--muted)}
 .r-cta{font-size:14px;font-weight:600;color:var(--primary);white-space:nowrap}
 .arrow{display:inline-block;transition:transform .2s;margin-left:6px}
-.row:hover .arrow,.row:focus-visible .arrow{transform:translateX(5px)}
+.row:hover .arrow,.btn:hover .arrow{transform:translateX(5px)}
 .note{font-size:12px;color:#8B9AB0}
-
 .finder{background:var(--tint);border-top:1px solid #D6E8F5;border-bottom:1px solid #D6E8F5}
 .finder .wrap{padding-top:56px;padding-bottom:56px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
 .finder h2{font-size:30px;font-weight:700;letter-spacing:-.5px;margin-bottom:12px}
 .finder p{font-size:17px;line-height:1.6;color:var(--muted);max-width:680px}
-.btn{display:inline-flex;align-items:center;background:var(--primary);color:#fff !important;font-size:15px;font-weight:600;padding:16px 28px;transition:background .2s;white-space:nowrap;border-radius:2px}
+.btn{display:inline-flex;align-items:center;background:var(--primary);color:#fff;font-size:15px;font-weight:600;padding:16px 28px;transition:background .2s;white-space:nowrap;border-radius:2px}
 .btn:hover{background:var(--primary-dk)}
-.btn:hover .arrow{transform:translateX(5px)}
-
 .ftr{background:var(--footer);color:#fff}
 .ftr .wrap{padding-top:44px;padding-bottom:28px}
 .ftr-top{display:flex;justify-content:space-between;gap:32px;padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.15)}
@@ -141,221 +96,176 @@ const CSS = `
 .ftr-links a{color:rgba(255,255,255,.85)}
 .ftr-links a:hover{color:#fff;text-decoration:underline}
 .ftr-bot{display:flex;justify-content:space-between;gap:16px;padding-top:20px;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
-
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;padding:12px 18px;border-left:3px solid var(--cyan);z-index:100;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;padding:12px 18px;border-left:3px solid var(--cyan);z-index:100;max-width:90vw;display:none}
 .toast code{color:#7FD6F7;font-family:Consolas,monospace}
-
-@media (max-width:1080px){ .row{grid-template-columns:220px 1fr auto;gap:24px} }
+@media (max-width:1080px){.row{grid-template-columns:220px 1fr auto;gap:24px}}
 @media (max-width:960px){
-  .nav,.corp{display:none}
-  .burger{display:flex}
-  .mnav{display:block;border-top:1px solid var(--border)}
+  .nav,.corp{display:none}.burger{display:block}
+  .mnav.open{display:block;border-top:1px solid var(--border)}
   .mnav .wrap{padding-top:8px;padding-bottom:16px}
-  .mnav .mrow{display:flex;justify-content:space-between;width:100%;padding:14px 0;font-size:16px;font-weight:500;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font-family:inherit;cursor:pointer;text-align:left}
-  .mnav .mrow.active{color:var(--primary);font-weight:600}
-  .msub{padding:6px 0 10px 14px;border-left:2px solid var(--cyan);margin:8px 0}
-  .msub a{display:block;padding:7px 0;font-size:14px;color:var(--muted)}
-  .msub .mh{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan-text);padding:10px 0 2px}
+  .mnav a{display:block;padding:14px 0;font-size:16px;font-weight:500;border-bottom:1px solid var(--border)}
   .finder .wrap{grid-template-columns:1fr}
-  .band{grid-template-columns:auto 1fr}
-  .b-count{grid-column:1/-1;justify-self:start}
+  .band{grid-template-columns:auto 1fr}.b-count{grid-column:1/-1;justify-self:start}
 }
 @media (max-width:720px){
-  .wrap{padding:0 20px}
-  .util{display:none}
-  .hero h1{font-size:34px}
-  .tabs{grid-template-columns:1fr}
-  .tab+.tab{border-left:0;border-top:1px solid var(--border)}
-  .band{grid-template-columns:1fr;gap:14px;padding:22px 20px}
-  .b-num{font-size:30px;border-right:0;padding-right:0}
-  .band h3{font-size:24px}
-  .row{grid-template-columns:1fr;gap:8px;padding:20px}
-  .btn{width:100%;justify-content:center}
-  .ftr-top{flex-direction:column}
+  .wrap{padding:0 20px}.util{display:none}.hero h1{font-size:34px}
+  .tabs{grid-template-columns:1fr}.tab+.tab{border-left:0;border-top:1px solid var(--border)}
+  .band{grid-template-columns:1fr;gap:14px;padding:22px 20px}.b-num{font-size:30px;border-right:0;padding-right:0}.band h3{font-size:24px}
+  .row{grid-template-columns:1fr;gap:8px;padding:20px}.btn{width:100%;justify-content:center}.ftr-top{flex-direction:column}
 }
-`;
+</style>
+</head>
+<body>
 
-const Chevron = () => (<svg className="chev" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" stroke="currentColor" strokeWidth="1.5" /></svg>);
-const ExtIcon = () => (<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9" stroke="currentColor" strokeWidth="1.4" /></svg>);
+<div class="util"><div class="wrap">
+  <a href="/placeholder/customer-portal" class="ph">Customer Portal</a>
+  <a href="/placeholder/careers" class="ph">Careers</a>
+  <a href="/placeholder/contact-us" class="ph">Contact Us</a>
+</div></div>
 
-export default function ProductFamiliesPage() {
-  const [toast, setToast] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [mSub, setMSub] = useState(null);
+<header class="hdr">
+  <div class="wrap">
+    <a class="logo ph" href="/placeholder/home"><span class="logo-mark"></span><span class="logo-txt">Westlake Polyethylene<small>Logo placeholder</small></span></a>
+    <nav class="nav">
+      <div class="nav-item">
+        <a class="nav-link active" href="#families">Product Families <svg class="chev" viewBox="0 0 10 10" fill="none"><path d="M1.5 3.5L5 7l3.5-3.5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <div class="dd groups" id="pfMenu"></div>
+      </div>
+      <div class="nav-item">
+        <a class="nav-link ph" href="/placeholder/markets-applications">Markets &amp; Applications <svg class="chev" viewBox="0 0 10 10" fill="none"><path d="M1.5 3.5L5 7l3.5-3.5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <div class="dd" id="mkMenu"></div>
+      </div>
+      <div class="nav-item"><a class="nav-link ph" href="/placeholder/product-finder">Product Finder</a></div>
+      <div class="nav-item"><a class="nav-link ph" href="/placeholder/contact-us">Contact Us</a></div>
+      <a class="corp" href="https://www.westlake.com" target="_blank" rel="noopener">Westlake Corporate ↗</a>
+    </nav>
+    <button class="burger" onclick="document.getElementById('mnav').classList.toggle('open')">☰</button>
+  </div>
+  <div class="mnav" id="mnav"><div class="wrap">
+    <a href="#families">Product Families</a>
+    <a href="/placeholder/markets-applications" class="ph">Markets &amp; Applications</a>
+    <a href="/placeholder/product-finder" class="ph">Product Finder</a>
+    <a href="/placeholder/contact-us" class="ph">Contact Us</a>
+    <a href="https://www.westlake.com" target="_blank" rel="noopener">Westlake Corporate ↗</a>
+  </div></div>
+</header>
 
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 3200); return () => clearTimeout(t); }, [toast]);
-
-  const go = (href, live) => (e) => { if (e) e.preventDefault(); if (live) window.open(href, "_blank", "noopener"); else setToast(href); };
-  const ph = (path) => ({ href: path, onClick: go(path, false) });
-  const jump = (id) => (e) => { e.preventDefault(); setMenuOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
-
-  return (
-    <div className="wlk">
-      <style>{CSS}</style>
-
-      <div className="util"><div className="wrap">
-        <a {...ph("/placeholder/customer-portal")}>Customer Portal</a>
-        <a {...ph("/placeholder/careers")}>Careers</a>
-        <a {...ph("/placeholder/contact-us")}>Contact Us</a>
-      </div></div>
-
-      <header className="hdr">
-        <div className="wrap">
-          <a className="logo" {...ph("/placeholder/home")} aria-label="Westlake Polyethylene home">
-            <span className="logo-mark" />
-            <span className="logo-txt">Westlake Polyethylene<small>Logo placeholder</small></span>
-          </a>
-          <nav className="nav" aria-label="Primary">
-            <div className="nav-item">
-              <a className="nav-link active" aria-current="page" href="#families" onClick={jump("families")}>Product Families <Chevron /></a>
-              <div className="dd groups" role="menu">
-                {GROUPS.map((g) => (
-                  <div className="col" key={g.id}>
-                    <div className="dd-h">{g.title}</div>
-                    {g.items.map((p) => <a key={p.name} href={p.href} onClick={go(p.href, p.live)}>{p.name}</a>)}
-                  </div>
-                ))}
-                <a className="dd-all" href="#families" onClick={jump("families")}>View all product families →</a>
-              </div>
-            </div>
-            <div className="nav-item">
-              <a className="nav-link" {...ph("/placeholder/markets-applications")}>Markets &amp; Applications <Chevron /></a>
-              <div className="dd" role="menu">
-                {MARKETS.map((m) => <a key={m} {...ph(`/placeholder/markets/${slug(m)}`)}>{m}</a>)}
-                <a className="dd-all" {...ph("/placeholder/markets-applications")}>View all markets →</a>
-              </div>
-            </div>
-            <div className="nav-item"><a className="nav-link" {...ph("/placeholder/product-finder")}>Product Finder</a></div>
-            <div className="nav-item"><a className="nav-link" {...ph("/placeholder/contact-us")}>Contact Us</a></div>
-            <a className="corp" href="https://www.westlake.com" onClick={go("https://www.westlake.com", true)}>Westlake Corporate <ExtIcon /></a>
-          </nav>
-          <button className="burger" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              {menuOpen ? <path d="M4 4l12 12M16 4L4 16" stroke="#253247" strokeWidth="1.8" /> : <path d="M3 5h14M3 10h14M3 15h14" stroke="#253247" strokeWidth="1.8" />}
-            </svg>
-          </button>
-        </div>
-        {menuOpen && (
-          <div className="mnav"><div className="wrap">
-            <button className="mrow active" onClick={() => setMSub(mSub === "pf" ? null : "pf")}>Product Families <span>{mSub === "pf" ? "−" : "+"}</span></button>
-            {mSub === "pf" && (
-              <div className="msub">
-                {GROUPS.map((g) => (
-                  <div key={g.id}>
-                    <div className="mh">{g.title}</div>
-                    {g.items.map((p) => <a key={p.name} href={p.href} onClick={go(p.href, p.live)}>{p.name}</a>)}
-                  </div>
-                ))}
-              </div>
-            )}
-            <button className="mrow" onClick={() => setMSub(mSub === "ma" ? null : "ma")}>Markets &amp; Applications <span>{mSub === "ma" ? "−" : "+"}</span></button>
-            {mSub === "ma" && <div className="msub">{MARKETS.map((m) => <a key={m} {...ph(`/placeholder/markets/${slug(m)}`)}>{m}</a>)}</div>}
-            <a className="mrow" {...ph("/placeholder/product-finder")}>Product Finder <span>→</span></a>
-            <a className="mrow" {...ph("/placeholder/contact-us")}>Contact Us <span>→</span></a>
-            <a className="mrow" href="https://www.westlake.com" onClick={go("https://www.westlake.com", true)}>Westlake Corporate <span>↗</span></a>
-          </div></div>
-        )}
-      </header>
-
-      <main>
-        <section className="hero">
-          <svg className="geo" width="520" height="360" viewBox="0 0 520 360" fill="none" aria-hidden="true">
-            {[0, 1, 2, 3].map((i) => (
-              <polygon key={i} points="300,40 380,86 380,178 300,224 220,178 220,86"
-                transform={`translate(${i * 46 - 40}, ${i * 26}) scale(${1 - i * 0.12})`}
-                stroke={i === 0 ? "#00AEEF" : "#C9D6E6"} strokeWidth="1" />
-            ))}
-          </svg>
-          <div className="wrap">
-            <nav className="crumb" aria-label="Breadcrumb">
-              <a {...ph("/placeholder/home")}>Home</a><span>/</span>
-              <strong style={{ fontWeight: 600 }}>Product Families</strong>
-            </nav>
-            <div className="eyebrow">Westlake Polyethylene</div>
-            <h1>Explore Our Product Families</h1>
-            <p className="lead">
-              Discover Westlake Polyethylene's portfolio of polyethylene resins and specialty polymers.
-              Explore our product families to learn about their applications, available grades, and technical resources.
-            </p>
-          </div>
-        </section>
-
-        <section className="sec" id="families" style={{ scrollMarginTop: 80 }} aria-labelledby="pf-heading">
-          <div className="wrap">
-            <div className="sec-head">
-              <h2 id="pf-heading">Product Families</h2>
-              <p>{TOTAL} product families across three categories · Select one to view products, grades, and technical data.</p>
-            </div>
-
-            <nav className="tabs" aria-label="Jump to category">
-              {GROUPS.map((g) => (
-                <a key={g.id} className="tab" href={`#${g.id}`} onClick={jump(g.id)}>
-                  {g.title} <small>{g.items.length} families ↓</small>
-                </a>
-              ))}
-            </nav>
-
-            {GROUPS.map((g, i) => (
-              <div className="group" id={g.id} key={g.id} aria-labelledby={`${g.id}-h`}>
-                <div className="band">
-                  <div className="b-num">{String(i + 1).padStart(2, "0")}</div>
-                  <div>
-                    <h3 id={`${g.id}-h`}>{g.title}</h3>
-                    <div className="b-full">{g.full}</div>
-                    <div className="b-intro">{g.intro}</div>
-                  </div>
-                  <div className="b-count"><b>{g.items.length}</b> product families</div>
-                </div>
-                <div className="list">
-                  {g.items.map((p) => (
-                    <a key={p.name} className="row" href={p.href} onClick={go(p.href, p.live)} aria-label={`View product details for ${p.name}`}>
-                      <div>
-                        <div className="r-name">{p.name}</div>
-                        {p.category !== g.title && <span className="r-cat">{p.category}</span>}
-                      </div>
-                      <div className="r-desc">{p.desc}</div>
-                      <div className="r-cta">View Details<span className="arrow">→</span></div>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            <p className="note">Design mockup — product descriptions and category groupings are illustrative and subject to Westlake Product Management review.</p>
-          </div>
-        </section>
-
-        <section className="finder" aria-labelledby="finder-heading">
-          <div className="wrap">
-            <div>
-              <h2 id="finder-heading">Looking for a Specific Polyethylene Product?</h2>
-              <p>Browse our portfolio by market, application, product family, processing method, or resin type to discover relevant Westlake Polyethylene products.</p>
-            </div>
-            <a className="btn" {...ph("/placeholder/product-finder")}>Explore Product Finder <span className="arrow">→</span></a>
-          </div>
-        </section>
-      </main>
-
-      <footer className="ftr">
-        <div className="wrap">
-          <div className="ftr-top">
-            <div className="ftr-brand">Westlake Polyethylene</div>
-            <nav className="ftr-links" aria-label="Footer">
-              <a href="#families" onClick={jump("families")}>Product Families</a>
-              <a {...ph("/placeholder/markets-applications")}>Markets &amp; Applications</a>
-              <a {...ph("/placeholder/product-finder")}>Product Finder</a>
-              <a {...ph("/placeholder/contact-us")}>Contact Us</a>
-              <a href="https://www.westlake.com" onClick={go("https://www.westlake.com", true)}>Westlake Corporate ↗</a>
-            </nav>
-          </div>
-          <div className="ftr-bot">
-            <span>© Westlake Corporation. All rights reserved.</span>
-            <span><a {...ph("/placeholder/privacy")}>Privacy</a> &nbsp;·&nbsp; <a {...ph("/placeholder/terms")}>Terms of Use</a></span>
-          </div>
-        </div>
-      </footer>
-
-      {toast && <div className="toast" role="status">Placeholder destination: <code>{toast}</code> — final URL to be assigned.</div>}
+<main>
+  <section class="hero">
+    <svg class="geo" width="520" height="360" viewBox="0 0 520 360" fill="none">
+      <polygon points="300,40 380,86 380,178 300,224 220,178 220,86" transform="translate(-40,0) scale(1)" stroke="#00AEEF"/>
+      <polygon points="300,40 380,86 380,178 300,224 220,178 220,86" transform="translate(6,26) scale(.88)" stroke="#C9D6E6"/>
+      <polygon points="300,40 380,86 380,178 300,224 220,178 220,86" transform="translate(52,52) scale(.76)" stroke="#C9D6E6"/>
+      <polygon points="300,40 380,86 380,178 300,224 220,178 220,86" transform="translate(98,78) scale(.64)" stroke="#C9D6E6"/>
+    </svg>
+    <div class="wrap">
+      <nav class="crumb"><a href="/placeholder/home" class="ph">Home</a><span>/</span><strong>Product Families</strong></nav>
+      <div class="eyebrow">Westlake Polyethylene</div>
+      <h1>Explore Our Product Families</h1>
+      <p class="lead">Discover Westlake Polyethylene's portfolio of polyethylene resins and specialty polymers. Explore our product families to learn about their applications, available grades, and technical resources.</p>
     </div>
-  );
-}
+  </section>
+
+  <section class="sec" id="families" style="scroll-margin-top:80px">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Product Families</h2>
+        <p>13 product families across three categories · Select one to view products, grades, and technical data.</p>
+      </div>
+      <nav class="tabs" id="tabs"></nav>
+      <div id="groups"></div>
+      <p class="note">Design mockup — product descriptions and category groupings are illustrative and subject to Westlake Product Management review.</p>
+    </div>
+  </section>
+
+  <section class="finder">
+    <div class="wrap">
+      <div>
+        <h2>Looking for a Specific Polyethylene Product?</h2>
+        <p>Browse our portfolio by market, application, product family, processing method, or resin type to discover relevant Westlake Polyethylene products.</p>
+      </div>
+      <a class="btn ph" href="/placeholder/product-finder">Explore Product Finder <span class="arrow">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr"><div class="wrap">
+  <div class="ftr-top">
+    <div class="ftr-brand">Westlake Polyethylene</div>
+    <nav class="ftr-links">
+      <a href="#families">Product Families</a>
+      <a href="/placeholder/markets-applications" class="ph">Markets &amp; Applications</a>
+      <a href="/placeholder/product-finder" class="ph">Product Finder</a>
+      <a href="/placeholder/contact-us" class="ph">Contact Us</a>
+      <a href="https://www.westlake.com" target="_blank" rel="noopener">Westlake Corporate ↗</a>
+    </nav>
+  </div>
+  <div class="ftr-bot"><span>© Westlake Corporation. All rights reserved.</span><span><a href="/placeholder/privacy" class="ph">Privacy</a> &nbsp;·&nbsp; <a href="/placeholder/terms" class="ph">Terms of Use</a></span></div>
+</div></footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var GROUPS = [
+  { id:"ldpe", title:"LDPE", full:"Low-Density Polyethylene", intro:"Resins for extrusion coating, film, and injection molding applications.", items:[
+    {name:"TRUCOAT®", cat:"Extrusion Coating", desc:"Polyethylene products for extrusion coating and lamination applications.", href:"/placeholder/trucoat"},
+    {name:"LDPE Film Grades", cat:"Film", desc:"Low-density polyethylene grades for a range of film applications.", href:"/placeholder/ldpe-film-grades"},
+    {name:"LDPE Injection Grades", cat:"Injection Molding", desc:"Low-density polyethylene grades for selected injection molding applications.", href:"/placeholder/ldpe-injection-grades"}]},
+  { id:"lldpe", title:"LLDPE", full:"Linear Low-Density Polyethylene", intro:"Resins for general-purpose, clarity, and high-performance film applications.", items:[
+    {name:"HIFOR®", cat:"", desc:"Linear low-density polyethylene products for selected flexible film applications.", href:"https://www.westlake.com/hifor", live:true},
+    {name:"HIFOR CLEAR®", cat:"", desc:"Polyethylene products developed for film applications where clarity is important.", href:"/placeholder/hifor-clear"},
+    {name:"HIFOR XTREME®", cat:"", desc:"High-performance polyethylene products for demanding film applications.", href:"/placeholder/hifor-xtreme"}]},
+  { id:"specialty", title:"Specialty Polymers", full:"Plastomers · Copolymers · Functionalized Polymers · Waxes", intro:"Plastomers, copolymers, functionalized polymers, recycle modifiers, and waxes.", items:[
+    {name:"PIVOTAL®", cat:"Performance PCR", desc:"Specialty polymer products for selected performance applications.", href:"/placeholder/pivotal"},
+    {name:"STEPUP™", cat:"Recycle Modifiers", desc:"Specialty polymer products for selected material modification applications.", href:"/placeholder/stepup"},
+    {name:"MXSTEN®", cat:"Plastomers", desc:"Specialty polyethylene products for selected compounding and polymer modification applications.", href:"/placeholder/mxsten"},
+    {name:"ELEVATE® EVA", cat:"EVA Copolymers", desc:"Ethylene vinyl acetate copolymers for selected packaging and specialty applications.", href:"/placeholder/elevate-eva"},
+    {name:"EMAC® / EBAC®", cat:"Acrylate Copolymers", desc:"Specialty copolymers for selected adhesive, coating, and polymer modification applications.", href:"/placeholder/emac-ebac"},
+    {name:"TYMAX®", cat:"Functionalized Polymers", desc:"Specialty polymer products used in tie-layer and adhesion-related applications.", href:"/placeholder/tymax"},
+    {name:"EPOLENE®", cat:"Specialty Polymers / Waxes", desc:"Specialty polymer products for selected processing, modification, and formulation uses.", href:"/placeholder/epolene"}]}
+];
+var MARKETS = ["Packaging","Consumer Products","Industrial","Agriculture","Building, Construction & Infrastructure","Masterbatch & Compounding","Transportation","Healthcare & Hygiene","Coatings, Adhesives & Specialty Materials"];
+
+function link(p){ return p.live ? 'href="'+p.href+'" target="_blank" rel="noopener"' : 'href="'+p.href+'" class="ph"'; }
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,""); }
+
+var pf = "";
+GROUPS.forEach(function(g){
+  pf += '<div class="col"><div class="dd-h">'+g.title+'</div>';
+  g.items.forEach(function(p){ pf += '<a '+link(p)+'>'+p.name+'</a>'; });
+  pf += '</div>';
+});
+pf += '<a class="dd-all" href="#families">View all product families →</a>';
+document.getElementById("pfMenu").innerHTML = pf;
+
+var mk = "";
+MARKETS.forEach(function(m){ mk += '<a href="/placeholder/markets/'+slug(m)+'" class="ph">'+m.replace("&","&amp;")+'</a>'; });
+mk += '<a class="dd-all ph" href="/placeholder/markets-applications">View all markets →</a>';
+document.getElementById("mkMenu").innerHTML = mk;
+
+var tabs = "", html = "";
+GROUPS.forEach(function(g, i){
+  tabs += '<a class="tab" href="#'+g.id+'">'+g.title+' <small>'+g.items.length+' families ↓</small></a>';
+  html += '<div class="group" id="'+g.id+'"><div class="band"><div class="b-num">0'+(i+1)+'</div><div><h3>'+g.title+'</h3><div class="b-full">'+g.full+'</div><div class="b-intro">'+g.intro+'</div></div><div class="b-count"><b>'+g.items.length+'</b> product families</div></div><div class="list">';
+  g.items.forEach(function(p){
+    var cls = p.live ? 'class="row"' : 'class="row ph"';
+    var tgt = p.live ? ' target="_blank" rel="noopener"' : '';
+    html += '<a '+cls+' href="'+p.href+'"'+tgt+'><div><div class="r-name">'+p.name+'</div>'+(p.cat?'<span class="r-cat">'+p.cat+'</span>':'')+'</div><div class="r-desc">'+p.desc+'</div><div class="r-cta">View Details<span class="arrow">→</span></div></a>';
+  });
+  html += '</div></div>';
+});
+document.getElementById("tabs").innerHTML = tabs;
+document.getElementById("groups").innerHTML = html;
+
+var toast = document.getElementById("toast"), timer;
+document.addEventListener("click", function(e){
+  var a = e.target.closest("a.ph");
+  if(!a) return;
+  e.preventDefault();
+  toast.innerHTML = 'Placeholder destination: <code>'+a.getAttribute("href")+'</code> — final URL to be assigned.';
+  toast.style.display = "block";
+  clearTimeout(timer); timer = setTimeout(function(){ toast.style.display="none"; }, 3200);
+});
+</script>
+</body>
+</html>
